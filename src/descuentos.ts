@@ -9,5 +9,5 @@ export function calcularDescuento(cantidad: number): number {
     throw new RangeError('La cantidad debe ser un entero positivo');
   }
 
-  return cantidad > 10 ? 0.1 : 0;
+  return cantidad >= 10 ? 0.1 : 0;
 }
