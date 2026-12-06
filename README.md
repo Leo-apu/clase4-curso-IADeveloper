@@ -15,8 +15,8 @@ API REST de Feria Andina, marketplace de cooperativas de la Quebrada y la Puna, 
 1. Cloná el repositorio y entrá a la carpeta:
 
 ```bash
-git clone https://github.com/Leo-apu/clase4-curso-IADeveloper.git
-cd clase4-curso-IADeveloper
+git clone https://github.com/Leo-apu/feria-andina-T5.git
+cd feria-andina-T5
 ```
 
 2. Instalá las dependencias exactas del `package-lock.json`:

@@ -21,14 +21,14 @@
 
 ## PR y versión
 
-- **PR:** https://github.com/Leo-apu/clase4-curso-IADeveloper/pull/3 (PR de entrega del Módulo 5, redactado con `/describir-pr`) · PR de demostración de CI rojo/verde: https://github.com/Leo-apu/clase4-curso-IADeveloper/pull/2
+- **PR:** https://github.com/Leo-apu/feria-andina-T5/pull/3 (PR de entrega del Módulo 5, redactado con `/describir-pr`) · PR de demostración de CI rojo/verde: https://github.com/Leo-apu/feria-andina-T5/pull/2
 - **Versión nueva y por qué (SemVer):** `1.1.0` (subida de **MINOR** respecto de `1.0.0`). Se incorporaron capacidades nuevas compatibles hacia atrás —regla de descuento mayorista `calcularDescuento` con tests de límites, especificación OpenAPI 3.1 verificada, pipeline de CI, plantilla de PR, skill `/describir-pr`, scripts `check`/`audit` y esta bitácora— sin cambios incompatibles (*breaking changes*) en los endpoints existentes. La versión `1.1.0` se alineó en `CHANGELOG.md`, `package.json`, `package-lock.json` y `docs/openapi.yaml`.
 
 ## Pipeline
 
 - **Workflow y versiones verificadas:** `.github/workflows/ci.yml` corre en `pull_request` y `push` hacia `main` (`npm ci`, `npm run lint`, `npm test`, `npm run build`) con permisos mínimos (`permissions: contents: read`). Se verificaron las versiones en sus repositorios oficiales: `actions/checkout@v7` (release oficial `v7.0.1`) y `actions/setup-node@v7` (release oficial `v7.2.0`).
-- **Corrida en rojo:** https://github.com/Leo-apu/clase4-curso-IADeveloper/actions/runs/46986345758 · Rompí a propósito la regla mayorista en `src/descuentos.ts` cambiando `cantidad >= 10` por `cantidad > 10` (commit `1558382` en la rama `demo/pipeline-rojo`), haciendo fallar el test `aplica la regla mayorista desde 10 unidades` en `tests/descuentos.test.ts`.
-- **Corrida en verde:** https://github.com/Leo-apu/clase4-curso-IADeveloper/actions/runs/46990121157 (commit `59bd824`, corrigiendo la condición a `cantidad >= 10`).
+- **Corrida en rojo:** https://github.com/Leo-apu/feria-andina-T5/actions/runs/46986345758 · Rompí a propósito la regla mayorista en `src/descuentos.ts` cambiando `cantidad >= 10` por `cantidad > 10` (commit `1558382` en la rama `demo/pipeline-rojo`), haciendo fallar el test `aplica la regla mayorista desde 10 unidades` en `tests/descuentos.test.ts`.
+- **Corrida en verde:** https://github.com/Leo-apu/feria-andina-T5/actions/runs/46990121157 (commit `59bd824`, corrigiendo la condición a `cantidad >= 10`).
 
 ## Automatizaciones
 
