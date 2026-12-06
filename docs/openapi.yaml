@@ -1,31 +1,34 @@
 openapi: 3.1.0
 info:
   title: Feria Andina API
-  version: 1.0.0
-  description: API de productos de las cooperativas.
+  version: 1.1.0
+  description: API de productos de las cooperativas de la Quebrada y la Puna.
 servers:
   - url: http://localhost:3000
 paths:
   /productos:
     get:
       summary: Lista productos de una cooperativa
+      description: Devuelve hasta 20 productos por página. Si la cooperativa existe pero no tiene productos, responde 200 con [].
       parameters:
         - name: coop
           in: query
           required: true
+          description: Identificador numérico de la cooperativa.
           schema:
             type: integer
             minimum: 1
         - name: pagina
           in: query
           required: false
+          description: Número de página (tamaño de página fijo de 20 elementos).
           schema:
             type: integer
             minimum: 1
             default: 1
       responses:
         '200':
-          description: Página de productos, hasta 20 elementos.
+          description: Página de productos, hasta 20 elementos (o [] si no hay productos).
           content:
             application/json:
               schema:
@@ -33,34 +36,64 @@ paths:
                 items:
                   $ref: '#/components/schemas/Producto'
         '400':
-          description: Parámetros inválidos.
+          description: Parámetros inválidos (`coop` o `pagina`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
         '404':
           description: Cooperativa inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor (mensaje genérico).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+  /productos/{id}:
     delete:
       summary: Borra un producto
+      description: Requiere autenticación de administración mediante el header `x-token-admin`.
       security:
         - AdminToken: []
       parameters:
         - name: id
           in: path
           required: true
+          description: Identificador numérico del producto a eliminar.
           schema:
             type: integer
             minimum: 1
-        - name: x-token-admin
-          in: header
-          required: true
-          schema:
-            type: string
       responses:
         '204':
           description: Producto borrado.
         '400':
           description: Id inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
         '401':
-          description: Falta autorización.
+          description: Falta autorización o token inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
         '404':
           description: Producto inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
+        '500':
+          description: Error interno del servidor (mensaje genérico).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorRespuesta'
 components:
   securitySchemes:
     AdminToken:
@@ -80,3 +113,9 @@ components:
           type: string
         precio:
           type: number
+    ErrorRespuesta:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
