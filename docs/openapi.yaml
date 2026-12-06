@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Feria Andina API
-  version: 1.0.0
+  version: 1.1.0
   description: API de productos de las cooperativas de la Quebrada y la Puna.
 servers:
   - url: http://localhost:3000
