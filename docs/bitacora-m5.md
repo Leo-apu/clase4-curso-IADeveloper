@@ -21,7 +21,7 @@
 
 ## PR y versión
 
-- **PR:** *(se completará con el link del PR del Módulo 5 al crearlo)* · PR de demostración de CI rojo/verde: https://github.com/Leo-apu/clase4-curso-IADeveloper/pull/2
+- **PR:** https://github.com/Leo-apu/clase4-curso-IADeveloper/pull/3 (PR de entrega del Módulo 5, redactado con `/describir-pr`) · PR de demostración de CI rojo/verde: https://github.com/Leo-apu/clase4-curso-IADeveloper/pull/2
 - **Versión nueva y por qué (SemVer):** `1.1.0` (subida de **MINOR** respecto de `1.0.0`). Se incorporaron capacidades nuevas compatibles hacia atrás —regla de descuento mayorista `calcularDescuento` con tests de límites, especificación OpenAPI 3.1 verificada, pipeline de CI, plantilla de PR, skill `/describir-pr`, scripts `check`/`audit` y esta bitácora— sin cambios incompatibles (*breaking changes*) en los endpoints existentes. La versión `1.1.0` se alineó en `CHANGELOG.md`, `package.json`, `package-lock.json` y `docs/openapi.yaml`.
 
 ## Pipeline
