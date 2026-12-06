@@ -1,59 +1,131 @@
-# Feria Andina API · código base de la clase 4
+# Feria Andina API
 
-API de Feria Andina, el marketplace de cooperativas de la Quebrada y la Puna. Es un repo de git con dos ramas:
+API REST de Feria Andina, marketplace de cooperativas de la Quebrada y la Puna, desarrollada con **Node.js, Express y TypeScript estricto**.
 
-| Rama | Qué tiene |
-|---|---|
-| `main` | La API con validaciones, control de acceso, tests y el pipeline de CI (`.github/workflows/ci.yml`). |
-| `feat/filtro-precio` | Un cambio generado con IA que **todavía no entró a `main`**: es el PR que vas a revisar en la Parte A. La descripción del PR está en `docs/PR-filtro-precio.md`. |
+> Nota: para simplificar el entorno local de desarrollo y pruebas, los datos iniciales viven en memoria (`src/datos/productos.ts`).
 
-## Antes de empezar
+## Requisitos
 
-Necesitás Node 20.19 o más nuevo y git.
+- **Node.js** 20.19 o superior (probado en Node 22 y en CI con Node 24)
+- **npm**
+- **Git**
+
+## Puesta en marcha
+
+1. Cloná el repositorio y entrá a la carpeta:
 
 ```bash
-npm install
-npm test            # corre los tests
-npm run lint        # revisa los tipos (TypeScript estricto)
-npm run build       # compila TypeScript
-npm run check       # lint y tests
-npm run audit       # revisa vulnerabilidades de dependencias
+git clone https://github.com/Leo-apu/clase4-curso-IADeveloper.git
+cd clase4-curso-IADeveloper
 ```
 
-La regla mayorista de la demo está en `src/descuentos.ts` y su límite está
-protegido por `tests/descuentos.test.ts`.
+2. Instalá las dependencias exactas del `package-lock.json`:
 
-La documentación de la API está en `docs/openapi.yaml`. El contrato del código
-base usa `coop` como parámetro de cooperativa.
+```bash
+npm ci
+```
 
-Los cambios deben usar Conventional Commits y completar la plantilla de PR con
-qué cambia, por qué, cómo probarlo y riesgos. El historial se resume en
-`CHANGELOG.md`.
+3. Configurá las variables de entorno a partir del ejemplo:
 
-## Parte A · Code review con IA (sin GitHub)
+```bash
+cp .env.example .env
+```
 
-1. Pasate a la rama del PR: `git checkout feat/filtro-precio`
-2. Mirá qué cambió respecto de `main`: `git diff main...feat/filtro-precio`
-3. Leé la descripción del PR en `docs/PR-filtro-precio.md`.
-4. Pedile a tu asistente de IA un code review de ese diff, con el contexto del `AGENTS.md`.
-5. Dale un veredicto a cada comentario de la IA: 🟢 correcto, 🟡 discutible o 🔴 incorrecto, con el motivo.
-6. Revisá vos la seguridad: control de acceso, secretos y errores expuestos. Sumá al menos una observación que la IA no hizo.
-7. Anotá todo en la planilla de la clase.
+Editá `.env` con tus valores locales (nunca subas `.env` al repositorio).
 
-## Parte B · Probá el pipeline (en tu GitHub)
+> **Importante:** el proyecto no usa `dotenv`, por lo que `npm run dev` **no** lee el archivo `.env` automáticamente. Si necesitás probar rutas protegidas (`DELETE /productos/:id`) o cambiar `PORT`, cargá las variables antes de iniciar el servidor (ver paso 4).
 
-Si ya tenés tu repo del Módulo 5 con el pipeline andando, usá ese. Si no, subí este:
+4. Levantá el servidor:
 
-1. En GitHub, creá un repo nuevo, **público** y vacío (sin README), por ejemplo `feria-andina-api`.
-2. En esta carpeta, en la rama `main`:
-   ```bash
-   git checkout main
-   git remote add origin https://github.com/TU-USUARIO/feria-andina-api.git
-   git push -u origin main
-   ```
-3. En la pestaña **Actions** vas a ver correr el workflow **CI** (`.github/workflows/ci.yml`, el mismo del manual del M5) en verde.
-4. Protegé `main`: **Settings → Branches → Add branch ruleset** (o «Add rule») → rama `main` → marcá **Require a pull request before merging** y **Require status checks to pass** → elegí el check **test**. En cuentas gratuitas, esto funciona en repos públicos.
-5. Creá una rama, rompé a propósito una regla que tenga test (un código HTTP, el control de acceso…), abrí el PR y mirá el check:
-   - Si **falla**: verificá que GitHub no te deje hacer merge.
-   - Si **pasa**: encontraste un hueco en los tests. Escribí el test que falta.
-6. Corregí y dejá el check en verde.
+**Opción A — Desarrollo con recarga automática (`npm run dev`):**
+
+En bash / zsh:
+```bash
+TOKEN_ADMIN=colocar-un-token-local PORT=3000 npm run dev
+```
+
+En PowerShell (Windows):
+```powershell
+$env:TOKEN_ADMIN="colocar-un-token-local"; $env:PORT="3000"; npm run dev
+```
+
+**Opción B — Compilado leyendo `.env` nativamente con Node 20.19+:**
+
+```bash
+npm run build
+node --env-file=.env dist/servidor.js
+```
+
+La API quedará escuchando en `http://localhost:3000` (o en el puerto indicado en `PORT`).
+
+## Variables de entorno
+
+Definidas en [.env.example](.env.example):
+
+| Variable | Requerida | Descripción | Valor por defecto |
+|---|---|---|---|
+| `PORT` | No | Puerto HTTP donde escucha la API. | `3000` |
+| `TOKEN_ADMIN` | Sí (para rutas admin) | Token esperado en el header `x-token-admin` para `DELETE /productos/:id`. Si falta, el middleware `soloAdmin` falla cerrado (`401`). | — |
+
+## Scripts disponibles
+
+Todos los comandos están definidos en `package.json`:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Levanta `src/servidor.ts` en modo watch con `tsx`. |
+| `npm run lint` | Verifica tipos con TypeScript en modo estricto (`tsc --noEmit`). |
+| `npm test` | Ejecuta la suite de tests (Vitest + Supertest). |
+| `npm run build` | Compila TypeScript a `dist/` usando `tsconfig.build.json`. |
+| `npm run check` | Corre `npm run lint && npm test` en un solo paso. |
+| `npm run audit` | Revisa vulnerabilidades de dependencias (`--audit-level=high`). |
+
+## Estructura del proyecto
+
+```text
+.
+├── .agents/skills/describir-pr/   # Skill de IA para redactar descripciones de PR
+├── .github/
+│   ├── pull_request_template.md   # Plantilla obligatoria para PRs
+│   └── workflows/ci.yml           # Pipeline de CI (npm ci, lint, test, build)
+├── docs/
+│   ├── openapi.yaml               # Contrato OpenAPI 3.1 de la API
+│   └── bitacora-m5.md             # Bitácora del Módulo 5
+├── src/
+│   ├── app.ts                     # Configuración de Express y manejo de errores 500
+│   ├── servidor.ts                # Punto de entrada HTTP
+│   ├── descuentos.ts              # Regla de descuento mayorista (>= 10 unidades)
+│   ├── datos/productos.ts         # Repositorio en memoria de cooperativas y productos
+│   ├── middlewares/soloAdmin.ts   # Control de acceso por header x-token-admin
+│   └── rutas/productos.ts         # Endpoints GET /productos y DELETE /productos/:id
+├── tests/
+│   ├── descuentos.test.ts         # Tests de límites de la regla mayorista
+│   └── productos.test.ts          # Tests de integración con Supertest
+├── .env.example                   # Plantilla de variables de entorno
+├── AGENTS.md                      # Convenciones y reglas técnicas del proyecto
+├── CHANGELOG.md                   # Historial de versiones (Keep a Changelog + SemVer)
+└── package.json                   # Dependencias y scripts
+```
+
+## Endpoints principales
+
+El contrato completo está documentado en [docs/openapi.yaml](docs/openapi.yaml).
+
+- `GET /productos?coop=1&pagina=1` — Lista los productos de una cooperativa (hasta 20 por página).
+- `DELETE /productos/:id` — Elimina un producto (requiere header `x-token-admin`).
+
+Ejemplos rápidos (en Windows PowerShell usá `curl.exe` en lugar de `curl`):
+
+```bash
+curl "http://localhost:3000/productos?coop=1"
+
+curl -X DELETE "http://localhost:3000/productos/1" \
+  -H "x-token-admin: colocar-un-token-local"
+```
+
+## Convenciones y CI
+
+- **Commits**: seguir [Conventional Commits](https://www.conventionalcommits.org/).
+- **Pull Requests**: completar las secciones *Qué cambia*, *Por qué*, *Cómo probarlo* y *Riesgos* (podés usar la skill `/describir-pr`).
+- **CI**: cada PR hacia `main` ejecuta automáticamente `npm ci`, `npm run lint`, `npm test` y `npm run build` con permisos mínimos (`contents: read`).
+- **Historial**: registrar los cambios relevantes en [CHANGELOG.md](CHANGELOG.md).
